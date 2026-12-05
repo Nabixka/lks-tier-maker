@@ -1,24 +1,24 @@
 variable "ami" {
     description = "AMI Ubuntu"
     type        = string
-    default     = ""
+    default     = "ami-01efcd02dec460269"
 }
 
 variable "instance_type" {
     description = "Instance Type"
     type        = string
-    default     = "t3.micro
+    default     = "t3.micro"
 }
 
 variable "associate_public_ip_address" {
     description = "Associate Public IP"
-    type        = boolean
+    type        = bool
     default     = false
 }
 
 variable "source_dest_check" {
     description = "Source Dest Check"
-    type        = boolean
+    type        = bool
     default     = true
 }
 
@@ -32,7 +32,7 @@ variable "user_data_path" {
     type        = string
 }
 
-variable "e2_name" {
+variable "ec2_name" {
     description = "EC2 Name"
     type        = string
 }
