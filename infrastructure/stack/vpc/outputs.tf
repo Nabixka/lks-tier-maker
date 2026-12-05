@@ -6,7 +6,7 @@ output "virginia_vpc_id" {
 
 output "virginia_cidr_block" {
     description = "Virginia VPC Cidr Block"
-    value       = module.vpc_virginia.vpc_cidr_block"
+    value       = module.vpc_virginia.vpc_cidr_block
 }
 
 output "virginia_public_subnet_id" {
@@ -47,7 +47,7 @@ output "oregon_vpc_id" {
 
 output "oregon_cidr_block" {
     description = "oregon VPC Cidr Block"
-    value       = module.vpc_oregon.vpc_cidr_block"
+    value       = module.vpc_oregon.vpc_cidr_block
 }
 
 output "oregon_public_subnet_id" {

@@ -33,7 +33,7 @@ module "vpc_virginia" {
 
 module "vpc_oregon" {
     source              = "../../modules/networking/vpc"
-    provider            = {
+    providers           = {
         aws = aws.oregon
     }
 

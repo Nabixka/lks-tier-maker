@@ -5,13 +5,13 @@ variable "aws_region_name" {
 
 variable "enable_dns_hostnames" {
     description = "DNS Hostname"
-    type        = boolean
+    type        = bool
     default     = false
 }
 
 variable "enable_dns_support" {
     description = "DNS Support"
-    type        = boolean
+    type        = bool
     default     = false
 }
 

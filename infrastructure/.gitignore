@@ -3,3 +3,5 @@
 */eventbridge
 stack/peering
 */target-group
+.terraform.lock.hcl
+terraform.tfstate.backup

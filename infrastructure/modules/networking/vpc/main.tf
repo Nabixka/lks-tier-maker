@@ -14,10 +14,10 @@ resource "aws_subnet" "public" {
   vpc_id     = aws_vpc.main.id
   count = length(var.public_subnet_cidr)
   cidr_block = var.public_subnet_cidr[count.index]
-  availability_zone = var.az[count.index]
+  availability_zone = var.availability_zone[count.index]
 
   tags = {
-    Name = "lks-${var.aws_region_name}-public-subnet-[count.index + 1]"
+    Name = "lks-${var.aws_region_name}-public-subnet-${count.index + 1}"
   }
 }
 
@@ -25,10 +25,10 @@ resource "aws_subnet" "private" {
   vpc_id     = aws_vpc.main.id
   count = length(var.private_subnet_cidr)
   cidr_block = var.private_subnet_cidr[count.index]
-  availability_zone = var.az[count.index]
+  availability_zone = var.availability_zone[count.index]
 
   tags = {
-    Name = "lks-${var.aws_region_name}-private-subnet-[count.index + 1]"
+    Name = "lks-${var.aws_region_name}-private-subnet-${count.index + 1}"
   }
 }
 
@@ -43,7 +43,6 @@ resource "aws_internet_gateway" "igw" {
 }
 
 resource "aws_eip" "eip" {
-  count  = 1
   domain = "vpc"
 }
 
@@ -82,7 +81,7 @@ resource "aws_route_table" "private" {
     nat_gateway_id = aws_nat_gateway.nat.id
   }
 
-  tags = {public
+  tags = {
     Name = "lks-${var.aws_region_name}-private-rt"
   }
 }
