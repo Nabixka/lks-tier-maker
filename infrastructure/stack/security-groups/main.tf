@@ -20,146 +20,100 @@ provider "aws" {
 
 data "terraform_remote_state" "vpc" {
 	backend = "local"
-	config {
+	config = {
 		path = "../vpc/terraform.tfstate"
 	}
 }
 
 locals {
-	security_group_rules = {
-		sg_lambda = {
-			ingress = [
-				{
-					from_port  = 80
-					to_port    = 80
-					protocol   = "tcp"
-					cidr_blocks = [data.terraform_remote_state.vpc.virginia_vpc_cidr]
-				}
-			]
-			egress = [
-				{
-					from_port  = 0
-					to_port    = 0
-					protocol   = -1
-					cidr_blocks = ["0.0.0.0/0"]
-				}
-			]
-		}
-		sg_rds = {
-			ingress = [
-				{
-					from_port  = 5432
-					to_port    = 5432
-					protocol   = "tcp"
-					cidr_blocks = [data.terraform_remote_state.vpc.oregon_vpc_cidr]
-				}
-				{
-					from_port  = 5432
-					to_port	   = 5432
-					protocol   = "tcp"
-					security_group_id = module.sg_lambda.security_id
-				}
-			]
-			egress  = [
-				{
-					from_port  = 0
-					to_port    = 0
-					protocol   = -1
-					cidr_blocks = ["0.0.0.0/0"] 
-				}
-			]
-		}
-		sg_alb_virginia = {
-			ingress = [
-				{
-					from_port  = 80
-					to_port    = 80
-					protocol   = "tcp"
-					cidr_blocks = ["0.0.0.0/0"]
-				}
-				{
-					from_port  = 443
-					to_port    = 443
-					protocol   = "tcp"
-					cidr_blocks = ["0.0.0.0/0"]
-				}
-			]
-			egress = [
-				{
-					from_port  = 0
-					to_port    = 0
-					protocol   = -1
-					cidr_blocks = ["0.0.0.0/0"] 
-				}
-			]
-		}
-		sg_ec2_virginia = {
-			ingress = [
-				{
-					from_port  = 80
-					to_port    = 80
-					protocol   = "tcp"
-					security_group_id = module.sg_alb_virginia.security_id
-				}
-			]
-			egress = [
-				{
-					from_port  = 0
-					to_port    = 0
-					protocol   = -1
-					cidr_blocks = ["0.0.0.0/0"] 
-				}
-			]
-		}
-		sg_alb_oregon = {
-			ingress = [
-				{
-					from_port  = 80
-					to_port    = 80
-					protocol   = "tcp"
-					cidr_blocks = [data.terraform_remote_state.vpc.virginia_vpc_cidr]
-				}
-				{
-					from_port  = 443
-					to_port    = 443
-					protocol   = "tcp"
-					cidr_blocks = [data.terraform_remote_state.vpc.virginia_vpc_cidr]
-				}
-			]
-			egress = [
-				{
-					from_port  = 0
-					to_port    = 0
-					protocol   = -1
-					cidr_blocks = ["0.0.0.0/0"] 
-				}
-			]
-		}
-		sg_ec2_oregon 	= {
-			ingress = [
-				{
-					from_port  = 3000
-					to_port    = 3000
-					protocol   = "tcp"
-					security_group_id = module.sg_alb_oregon.security_id
-				}
-				{
-					from_port  = 5000
-					to_port    = 5000
-					protocol   = "tcp"
-					security_group_id = module.sg_alb_oregon.security_id
-				}
-			]
-			egress = [
-				{
-					from_port  = 0
-					to_port    = 0
-					protocol   = -1
-					cidr_blocks = ["0.0.0.0/0"] 
-				}
-			]
-		}
-	}
+  	lambda_ingress = [
+    {
+      from_port   = 80
+      to_port     = 80
+      protocol    = "tcp"
+      cidr_blocks = [data.terraform_remote_state.vpc.outputs.virginia_cidr_block]
+    }
+  	]
+
+  	alb_virginia_ingress = [
+    {
+      from_port   = 80
+      to_port     = 80
+      protocol    = "tcp"
+      cidr_blocks = ["0.0.0.0/0"]
+    },
+    {
+      from_port   = 443
+      to_port     = 443
+      protocol    = "tcp"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
+  	]
+
+  	alb_oregon_ingress = [
+    {
+      from_port   = 80
+      to_port     = 80
+      protocol    = "tcp"
+      cidr_blocks = [data.terraform_remote_state.vpc.outputs.virginia_cidr_block]
+    },
+    {
+      from_port   = 443
+      to_port     = 443
+      protocol    = "tcp"
+      cidr_blocks = [data.terraform_remote_state.vpc.outputs.virginia_cidr_block]
+    }
+  	]
+
+  	default_egress = [
+    {
+      from_port   = 0
+      to_port     = 0
+      protocol    = "-1"
+      cidr_blocks = ["0.0.0.0/0"]
+    }
+  	]
+}
+
+locals {
+  	rds_ingress = [
+    {
+      from_port   = 5432
+      to_port     = 5432
+      protocol    = "tcp"
+      cidr_blocks = [data.terraform_remote_state.vpc.outputs.oregon_cidr_block]
+    },
+    {
+      from_port         = 5432
+      to_port           = 5432
+      protocol          = "tcp"
+      security_group_id = module.sg_lambda.security_id
+    }
+  	]
+
+  	ec2_virginia_ingress = [
+    {
+      from_port         = 80
+      to_port           = 80
+      protocol          = "tcp"
+      security_group_id = module.sg_alb_virginia.security_id
+    }
+  	]
+
+  	ec2_oregon_ingress = [
+    {
+      from_port         = 3000
+      to_port           = 3000
+      protocol          = "tcp"
+      security_group_id = module.sg_alb_oregon.security_id
+    },
+    {
+      from_port         = 5000
+      to_port           = 5000
+      protocol          = "tcp"
+      security_group_id = module.sg_alb_oregon.security_id
+    }
+  	]
 }
 
 module "sg_lambda" {
@@ -168,11 +122,11 @@ module "sg_lambda" {
 		aws = aws.virginia
 	}
 	
-	sg_name 	= var.sg_lambda
+	sg_name 		= var.sg_lambda
 	sg_description  = var.sg_lambda_description
-	vpc_id		= terraform_remote_state.vpc.virginia_vpc_id
-	ingress = locals.security_group_rules.sg_lambda.ingress
-	egress  = locals.security_group_rules.sg_lambda.egress
+	vpc_id			= data.terraform_remote_state.vpc.outputs.virginia_vpc_id
+	ingress 		= local.lambda_ingress
+	egress  		= local.default_egress
 
 }
  
@@ -182,11 +136,11 @@ module "sg_rds" {
 		aws = aws.virginia
 	}
 	
-	sg_name 	= var.sg_rds_name
+	sg_name 		= var.sg_rds_name
 	sg_description  = var.sg_rds_description
-	vpc_id		= terraform_remote_state.vpc.virginia_vpc_id
-	ingress = locals.security_group_rules.sg_rds.ingress
-	egress  = locals.security_group_rules.sg_rds.egress
+	vpc_id			= data.terraform_remote_state.vpc.outputs.virginia_vpc_id
+	ingress 		= local.rds_ingress
+	egress  		= local.default_egress
 	
 	depends_on = [module.sg_lambda]
 }
@@ -197,11 +151,11 @@ module "sg_alb_virginia" {
 		aws = aws.virginia
 	}
 	
-	sg_name 	= var.sg_alb_virginia_name
+	sg_name 		= var.sg_alb_virginia_name
 	sg_description  = var.sg_alb_virginia_description
-	vpc_id		= terraform_remote_state.vpc.virginia_vpc_id
-	ingress = locals.security_group_rules.sg_alb_virginia.ingress
-	egress  = locals.security_group_rules.sg_alb_virginia.egress
+	vpc_id			= data.terraform_remote_state.vpc.outputs.virginia_vpc_id
+	ingress 		= local.alb_virginia_ingress
+	egress  		= local.default_egress
 }
 
 module "sg_ec2_virginia" {
@@ -210,11 +164,11 @@ module "sg_ec2_virginia" {
 		aws = aws.virginia
 	}
 	
-	sg_name 	= var.sg_ec2_virginia_name
+	sg_name 		= var.sg_ec2_virginia_name
 	sg_description  = var.sg_ec2_virginia_description
-	vpc_id		= terraform_remote_state.vpc.virginia_vpc_id
-	ingress = locals.security_group_rules.sg_ec2_virginia.ingress
-	egress  = locals.security_group_rules.sg_ec2_virginia.egress
+	vpc_id			= data.terraform_remote_state.vpc.outputs.virginia_vpc_id
+	ingress 		= local.ec2_virginia_ingress
+	egress  		= local.default_egress
 	
 	depends_on = [module.sg_alb_virginia]
 }
@@ -225,11 +179,11 @@ module "sg_alb_oregon" {
 		aws = aws.oregon
 	}
 	
-	sg_name 	= var.sg_alb_oregon_name
+	sg_name 		= var.sg_alb_oregon_name
 	sg_description  = var.sg_alb_oregon_description
-	vpc_id		= terraform_remote_state.vpc.oregon_vpc_id
-	ingress = locals.security_group_rules.sg_alb_oregon.ingress
-	egress  = locals.security_group_rules.sg_alb_oregon.egress
+	vpc_id			= data.terraform_remote_state.vpc.outputs.oregon_vpc_id
+	ingress 		= local.alb_oregon_ingress
+	egress  		= local.default_egress
 }
 
 module "sg_ec2_oregon" {
@@ -238,11 +192,11 @@ module "sg_ec2_oregon" {
 		aws = aws.oregon
 	}
 	
-	sg_name 	= var.sg_ec2_oregon_name
+	sg_name 		= var.sg_ec2_oregon_name
 	sg_description  = var.sg_ec2_oregon_description
-	vpc_id		= terraform_remote_state.vpc.oregon_vpc_id
-	ingress = locals.security_group_rules.sg_ec2_oregon.ingress
-	egress  = locals.security_group_rules.sg_ec2_oregon.egress
+	vpc_id			= data.terraform_remote_state.vpc.outputs.oregon_vpc_id
+	ingress 		= local.ec2_oregon_ingress
+	egress  		= local.default_egress
 	
 	depends_on = [module.sg_alb_oregon]
 }

@@ -10,7 +10,7 @@ resource "aws_security_group" "main" {
   		to_port    		 		 = ingress.value.to_port
   		protocol   		 		 = ingress.value.protocol
   		cidr_blocks 		 	 = lookup(ingress.value, "cidr_blocks", null)
-  		source_security_group_id = lookup(ingress.value, "source_security_group_id", null) 
+  		security_groups		 	 = lookup(ingress.value, "security_group_id", null) != null ? [ingress.value.security_group_id] : lookup(ingress.value, "security_groups", null)
   	}
   }
   
@@ -19,9 +19,9 @@ resource "aws_security_group" "main" {
   	content {
   		from_port  		 		 = egress.value.from_port
   		to_port    		 		 = egress.value.to_port
-  		protocol   		 		 = engress.value.protocol
-  		cidr_blocks 		 	 = lookup(engress.value, "cidr_blocks", null)
-  		source_security_group_id = lookup(engress.value, "source_security_group_id", null) 
+  		protocol   		 		 = egress.value.protocol
+  		cidr_blocks 		 	 = lookup(egress.value, "cidr_blocks", null)
+  		security_groups		 	 = lookup(egress.value, "security_group_id", null) != null ? [egress.value.security_group_id] : lookup(egress.value, "security_groups", null)
   	}
   }
 
